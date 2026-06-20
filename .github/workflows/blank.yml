@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS // Expanded Cloud & Retro Hub</title>
+    <style>
+        /* --- CYBERPUNK CORE INTERFACE THEME --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #0b0c10;
+            color: #c5c6c7;
+            overflow-x: hidden;
+            padding-bottom: 60px;
+        }
+
+        header {
+            background: linear-gradient(180deg, #1f2833 0%, #0b0c10 100%);
+            padding: 30px 5%;
+            border-bottom: 2px solid #66fcf1;
+            box-shadow: 0 0 15px rgba(102, 252, 241, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 900;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .logo span {
+            color: #66fcf1;
+            text-shadow: 0 0 10px rgba(102, 252, 241, 0.6);
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: #45f3ff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        h2 {
+            font-size: 22px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 25px;
+            color: #fff;
+            border-left: 4px solid #950740;
+            padding-left: 12px;
+        }
+
+        .section {
+            margin-bottom: 50px;
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        /* Fluid Aspect-Ratio Cards (Matches GeForce Grid Exactly) */
+        .card {
+            background-color: #1f2833;
+            border: 1px solid #45fcff22;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.25s ease-out;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            border-color: #66fcf1;
+            box-shadow: 0 8px 16px rgba(102, 252, 241, 0.25);
+        }
+
+        .card-image-holder {
+            width: 100%;
+            height: 150px; /* Horizon ratio layout */
+            background-color: #0b0c10;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .card-image-holder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .fallback-text {
+            position: absolute;
+            font-size: 14px;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #45f3ff;
+            text-align: center;
+            padding: 10px;
+            z-index: 1;
+        }
+
+        .card-info {
+            padding: 12px;
+            background: #121821;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .tag-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .tag {
+            font-size: 9px;
+            font-weight: bold;
+            padding: 2px 6px;
+            border-radius: 3px;
+            text-transform: uppercase;
+        }
+
+        .tag-xbox { background-color: #107c10; color: white; }
+        .tag-gfn { background-color: #76b900; color: black; }
+        .tag-emu { background-color: #950740; color: white; }
+
+        /* --- DISPLAY ROUTING OVERLAYS --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 7, 10, 0.9);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-box {
+            background-color: #1f2833;
+            border: 2px solid #66fcf1;
+            box-shadow: 0 0 30px rgba(102, 252, 241, 0.3);
+            border-radius: 16px;
+            width: 90%;
+            max-width: 600px;
+            padding: 30px;
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 30px;
+            color: #c5c6c7;
+            cursor: pointer;
+        }
+
+        .close-btn:hover { color: #ff4545; }
+
+        .modal-title {
+            color: #fff;
+            font-size: 22px;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+        }
+
+        .platform-link {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            margin-bottom: 12px;
+            background: #121821;
+            border: 1px solid #45fcff44;
+            color: #fff;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.2s;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        .platform-link:hover {
+            background: #66fcf1;
+            color: #000;
+            transform: scale(1.02);
+        }
+
+        .file-upload-zone {
+            border: 2px dashed #950740;
+            padding: 50px 20px;
+            text-align: center;
+            border-radius: 8px;
+            background: #121821;
+            cursor: pointer;
+        }
+
+        .emu-player-view {
+            width: 100%;
+            height: 520px;
+            background: #000;
+            display: none;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div>
+            <div class="logo">NEXUS<span>//</span>HUB</div>
+            <div class="subtitle">Dynamic Grid Command Console</div>
+        </div>
+    </header>
+
+    <div class="container">
+        
+        <div class="section">
+            <h2>Cloud Matrix Terminals (Direct Tabs)</h2>
+            <div class="game-grid" id="cloud-grid"></div>
+        </div>
+
+        <div class="section">
+            <h2>Local Core Binary Frameworks</h2>
+            <div class="game-grid" id="retro-grid"></div>
+        </div>
+
+    </div>
+
+    <div class="modal-overlay" id="cloud-modal">
+        <div class="modal-box">
+            <span class="close-btn" onclick="closeModal('cloud-modal')">&times;</span>
+            <div class="modal-title" id="cloud-modal-title">Establish Pipeline Connection</div>
+            <div id="link-options-target"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="emu-modal">
+        <div class="modal-box" style="max-width: 850px;">
+            <span class="close-btn" onclick="closeModal('emu-modal'); stopEmulatorCore();">&times;</span>
+            <div class="modal-title" id="emu-modal-title">System Core Initializing</div>
+            
+            <div class="file-upload-zone" id="upload-zone" onclick="document.getElementById('emu-file-picker').click()">
+                <p style="color: #fff; font-size: 18px; margin-bottom: 10px;">➔ Mount Local Archive Block (.zip / .rom)</p>
+                <p style="font-size: 13px; color: #888;">Select system code matching file parameters</p>
+                <input type="file" id="emu-file-picker" style="display:none;" onchange="handleFileSelect(event)">
+            </div>
+
+            <div class="emu-player-view" id="emu-player-container"></div>
+        </div>
+    </div>
+
+    <script>
+        /* --- INTEGRATED COMPREHENSIVE CLOUD SYSTEM DATABASE --- */
+        const cloudGames = [
+            // --- SCREENSHOT 1: SYSTEM DISCOVERIES ---
+            { title: "Counter-Strike 2", image: "https://shared.fastly.steamstatic.com/store_images/730/header.jpg", links: { gfn: "https://play.geforcenow.com/games?game-id=d010ec04-c5d9-4820-9e6b-67a6d967b5eb" } },
+            { title: "NARAKA: BLADEPOINT", image: "https://shared.fastly.steamstatic.com/store_images/1203220/header.jpg", links: { gfn: "https://play.geforcenow.com/games?game-id=813b1901-b217-4ef6-b258-208a543666d5", xbox: "https://www.xbox.com/en-US/play/launch/naraka-bladepoint/9N7P9S6D47N9" } },
+            { title: "Apex Legends", image: "https://shared.fastly.steamstatic.com/store_images/1172470/header.jpg", links: { gfn: "https://play.geforcenow.com/games?game-id=87be7cb6-490b-4d40-8025-b4618e001cf8", xbox: "https://www.xbox.com/en-US/play/launch/apex-legends/BVVD671N4S11" } },
+            { title: "Destiny 2", image: "https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/i/b5c3d593-45e2-4cc3-a20c-65f224b1233f/ddhqih9-890b5d61-6d01-4870-847e-d91d0ef63276.png", links: { gfn: "https://play.geforcenow.com/games?game-id=402fc66c-2f9a-4c28-97c7-f5791c841bb2", xbox: "https://www.xbox.com/en-US/play/launch/destiny-2/BP0ZNM0K9M40" } },
+            { title: "LOST ARK", image: "https://shared.fastly.steamstatic.com/store_images/1599340/header.jpg", links: { gfn: "https://play.geforcenow.com/games?game-id=f95d13a9-e098-4e33-911b-853347f3f628" } },
+            { title: "Duet Night Abyss", image: "https://img.youtube.com/vi/q49uBvS0Yp8/maxresdefault.jpg", links: { gfn: "https://play.geforcenow.com/" } },
+            { title: "LEGO Bricktales Demo", image: "https://shared.fastly.steamstatic.com/store_images/1898290/header.jpg", links: { gfn: "https://play.geforcenow.com/games?game-id=636b17c7-9b41-4777-a859-e2b2046522f7" } },
+            { title: "Hell Pie Demo", image: "https://shared.fastly.steamstatic.com/store_images/1789710/header.jpg", links: { gfn: "https://play.geforcenow.com/" } },
+            { title: "Arknights: Endfield", image: "https://img.youtube.com/vi/yZ_Zc_w6D8A/maxresdefault.jpg", links: { gfn: "https://play.geforcenow.com/" } },
+            { title: "Wuthering Waves", image: "https://img.youtube.com/vi/aL3pYfXwep0/maxresdefault.jpg", links: { gfn: "https://play.geforcenow.com/games?game-id=516b3bca-26da-4702-8610-85fdf56973ba" } },
+            { title: "Honkai: Star Rail", image: "https://img.youtube.com/vi/w8v0377SntE/maxresdefault.jpg", links: { gfn: "https://play.geforcenow.com/games?game-id=b7834fa9-eef7-47b8-a6dd-c93d8650f925" } },
+            { title: "Genshin Impact", image: "https://shared.fastly.steamstatic.com/store_images/2340350/header.jpg", links: { gfn: "https://play.geforcenow.com/games?game-id=d06efd01-ff05-4c6e-8d81-80e2f5b5b045" } },
+            { title: "Mecha BREAK", image: "https://shared.fastly.steamstatic.com/store_images/2452280/header.jpg", links: { gfn: "https://play.geforcenow.com/" } },
+
+            // --- SCREENSHOT 2: ADDITIONS ---
+            { title: "Fortnite", image: "https://wallpapers.com/images/featured/fortnite-pictures-b5cnas97z65u4g69.jpg", links: { gfn: "https://play.geforcenow.com/games?game-id=0d28d089-a548-43f1-b942-8fbaf5c1b65e", xbox: "https://www.xbox.com/en-US/play/launch/fortnite/BT5P2X9997CB" } },
+            { title: "War Thunder", image: "https://shared.fastly.steamstatic.com/store_images/236390/header.jpg", links: { gfn: "https://play.geforcenow.com/games?game-id=a7304207-bf30-4e86-ac11-0428d070529b" } },
+            { title: "THE FINALS", image: "https://shared.fastly.steamstatic.com/store_images/2073850/header.jpg", links: { gfn: "https://play.geforcenow.com/games?game-id=787c8d9e-1fa6-4074-b52e-ec5f25bf93da", xbox: "https://www.xbox.com/en-US/play/launch/the-finals/9pg7v990w7v8" } },
+            { title: "Aimlabs", image: "https://shared.fastly.steamstatic.com/store_images/714010/header.jpg", links: { gfn: "https://play.geforcenow.com/games?game-id=8ff583fa-58fe-4eb1-9989-166f4ea2b87e" } },
+            { title: "Once Human", image: "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/coaar1.jpg", links: { gfn: "https://play.geforcenow.com/games?game-id=6e5c8334-e4c3-4d05-bce6-bdbe8cbfeea5" } },
+            { title: "The First Descendant", image: "https://shared.fastly.steamstatic.com/store_images/2074900/header.jpg", links: { gfn: "https://play.geforcenow.com/games?game-id=702bdba7-99cd-4cb9-b8db-4e1b1df4e45d" } },
+            { title: "Game of Thrones: Kingsroad", image: "https://img.youtube.com/vi/qY_3T-iYF8Q/maxresdefault.jpg", links: { gfn: "https://play.geforcenow.com/" } },
+            { title: "Halo Infinite", image: "https://shared.fastly.steamstatic.com/store_images/1240440/header.jpg", links: { gfn: "https://play.geforcenow.com/games?game-id=c22cb9b4-0b1e-45fa-8b1b-b46e30095791", xbox: "https://www.xbox.com/en-US/play/launch/halo-infinite-campaign/9np69864x3dl" } },
+            { title: "Trackmania", image: "https://shared.fastly.steamstatic.com/store_images/2225070/header.jpg", links: { gfn: "https://play.geforcenow.com/games?game-id=701633fa-bfb7-4c07-b359-53e35ea6bc1a" } },
+            { title: "Warframe", image: "https://shared.fastly.steamstatic.com/store_images/230410/header.jpg", links: { gfn: "https://play.geforcenow.com/games?game-id=4bcfa517-5e60-47b2-bd4f-05452d7e00df", xbox: "https://www.xbox.com/en-US/play/launch/warframe/9nblggh4nb92" } },
+            { title: "Ghostrunner Demo", image: "https://shared.fastly.steamstatic.com/store_images/1139900/header.jpg", links: { gfn: "https://play.geforcenow.com/games?game-id=df2cc640-1e56-42d4-bb06-b3917a26f8eb" } },
+            { title: "Marvel Rivals", image: "https://shared.fastly.steamstatic.com/store_images/2767030/header.jpg", links: { gfn: "https://play.geforcenow.com/" } },
+            { title: "Ghostrunner 2 Demo", image: "https://shared.fastly.steamstatic.com/store_images/2144740/header.jpg", links: { gfn: "https://play.geforcenow.com/" } },
+            { title: "Delta Force", image: "https://shared.fastly.steamstatic.com/store_images/2507950/header.jpg", links: { gfn: "https://play.geforcenow.com/" } },
+            { title: "Call of Duty", image: "https://shared.fastly.steamstatic.com/store_images/1938090/header.jpg", links: { gfn: "https://play.geforcenow.com/games?game-id=10d970a0-0d32-446a-939e-d45089e24f46", xbox: "https://www.xbox.com/en-US/play/launch/call-of-duty/9ndp6sq0kg78" } },
+
+            // --- REQUESTED XBOX EXCLUSIVES HUB ---
+            { title: "Forza Horizon 5", image: "https://shared.fastly.steamstatic.com/store_images/1551360/header.jpg", links: { gfn: "https://play.geforcenow.com/games?game-id=3bc7d5a5-93df-499b-9878-1a52e1f6e2b9", xbox: "https://www.xbox.com/en-US/play/launch/forza-horizon-5-standard-edition/9nkx70bbcdgs" } },
+            { title: "NBA 2K26", image: "https://img.youtube.com/vi/N6Ssnv2lIws/maxresdefault.jpg", links: { xbox: "https://www.xbox.com/en-US/play" } }
+        ];
+
+        const retroSystems = [
+            { name: "Game Boy Color", system: "gbc" },
+            { name: "Game Boy Advance", system: "gba" },
+            { name: "PlayStation 1", system: "psx" },
+            { name: "Nintendo 64", system: "n64" }
+        ];
+
+        let activeSystemCore = "";
+
+        /* --- LAYOUT COMPILER ENGINE --- */
+        document.addEventListener("DOMContentLoaded", () => {
+            const cloudGrid = document.getElementById("cloud-grid");
+            const retroGrid = document.getElementById("retro-grid");
+
+            cloudGames.forEach(game => {
+                const card = document.createElement("div");
+                card.className = "card";
+                card.onclick = () => openLinkSelection(game);
+
+                let tags = "";
+                if(game.links.gfn) tags += `<span class="tag tag-gfn">GFN</span>`;
+                if(game.links.xbox) tags += `<span class="tag tag-xbox">XBOX</span>`;
+
+                card.innerHTML = `
+                    <div class="card-image-holder">
+                        <img src="${game.image}" alt="${game.title}" onerror="this.style.display='none'">
+                        <div class="fallback-text">${game.title}</div>
+                    </div>
+                    <div class="card-info">
+                        <div class="card-title">${game.title}</div>
+                        <div class="tag-container">${tags}</div>
+                    </div>`;
+                cloudGrid.appendChild(card);
+            });
+
+            retroSystems.forEach(sys => {
+                const card = document.createElement("div");
+                card.className = "card";
+                card.onclick = () => openEmulatorCore(sys);
+
+                card.innerHTML = `
+                    <div class="card-image-holder" style="background: radial-gradient(circle, #1f2833 0%, #0b0c10 100%);">
+                        <div class="fallback-text" style="font-size:24px;">${sys.system.toUpperCase()}</div>
+                    </div>
+                    <div class="card-info">
+                        <div class="card-title">${sys.name}</div>
+                        <div class="tag-container"><span class="tag tag-emu">ZIP LOAD ACTIVATED</span></div>
+                    </div>`;
+                retroGrid.appendChild(card);
+            });
+        });
+
+        /* --- HYPERLINK ROUTER CONFIGURATION --- */
+        function openLinkSelection(game) {
+            const optionsTarget = document.getElementById("link-options-target");
+            document.getElementById("cloud-modal-title").innerText = `ROUTE TARGET // ${game.title}`;
+            optionsTarget.innerHTML = "";
+
+            if (game.links.gfn) {
+                optionsTarget.innerHTML += `
+                    <a href="${game.links.gfn}" target="game_viewport" class="platform-link" style="border-left: 6px solid #76b900;" onclick="closeModal('cloud-modal')">
+                        🚀 Open Game Profile inside Separate GeForce NOW Tab
+                    </a>`;
+            }
+            if (game.links.xbox) {
+                optionsTarget.innerHTML += `
+                    <a href="${game.links.xbox}" target="game_viewport" class="platform-link" style="border-left: 6px solid #107c10;" onclick="closeModal('cloud-modal')">
+                        💚 Open Game Launch Terminal inside Separate Xbox Cloud Tab
+                    </a>`;
+            }
+            document.getElementById("cloud-modal").style.display = "flex";
+        }
+
+        /* --- LOCAL RETRO ROM PARSING SYSTEM --- */
+        function openEmulatorCore(sys) {
+            activeSystemCore = sys.system;
+            document.getElementById("emu-modal-title").innerText = `CORE CORE INITIALIZER // ${sys.name}`;
+            document.getElementById("upload-zone").style.display = "block";
+            document.getElementById("emu-player-container").style.display = "none";
+            document.getElementById("emu-modal").style.display = "flex";
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            document.getElementById("upload-zone").style.display = "none";
+            const container = document.getElementById("emu-player-container");
+            container.style.display = "block";
+            
+            container.innerHTML = `
+                <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:#66fcf1; background:#000;">
+                    <div style="text-align:center;">
+                        <p style="font-size:22px; font-weight:bold; letter-spacing:2px; margin-bottom:10px;">BOOTIN
